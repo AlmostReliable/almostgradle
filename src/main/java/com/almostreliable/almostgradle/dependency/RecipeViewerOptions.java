@@ -1,7 +1,7 @@
 package com.almostreliable.almostgradle.dependency;
 
-
 import com.almostreliable.almostgradle.AlmostGradleExtension;
+
 import org.gradle.api.Project;
 import org.gradle.api.artifacts.Dependency;
 import org.gradle.api.provider.Property;
@@ -24,22 +24,22 @@ public abstract class RecipeViewerOptions {
         ProviderFactory providers = project.getProviders();
         var propPrefix = AlmostGradleExtension.NAME + ".recipeViewers." + mod.shortId().toLowerCase(Locale.ROOT);
         getMavenRepository().convention(providers
-                .gradleProperty(propPrefix + ".maven")
-                .orElse(mod.defaultMavenRepo()));
+            .gradleProperty(propPrefix + ".maven")
+            .orElse(mod.defaultMavenRepo()));
         getVersion().convention(providers.gradleProperty(propPrefix + ".version"));
         getMode().convention(providers
-                .gradleProperty(propPrefix + ".mode")
-                .map(LoadingMode::fromString)
-                .orElse(LoadingMode.NONE));
+            .gradleProperty(propPrefix + ".mode")
+            .map(LoadingMode::fromString)
+            .orElse(LoadingMode.NONE));
         getRunConfig().convention(providers
-                .gradleProperty(propPrefix + ".runConfig")
-                .map(s -> s.equals("true"))
-                .orElse(false));
+            .gradleProperty(propPrefix + ".runConfig")
+            .map(s -> s.equals("true"))
+            .orElse(false));
         getMinecraftVersion().convention(providers.gradleProperty(propPrefix + ".minecraftVersion"));
         getTestMod().convention(providers
-                .gradleProperty(propPrefix + ".testMod")
-                .map(s -> s.equals("true"))
-                .orElse(true));
+            .gradleProperty(propPrefix + ".testMod")
+            .map(s -> s.equals("true"))
+            .orElse(true));
     }
 
     public abstract Property<String> getMavenRepository();

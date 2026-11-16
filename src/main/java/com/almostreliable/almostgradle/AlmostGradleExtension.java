@@ -1,10 +1,13 @@
 package com.almostreliable.almostgradle;
 
 import com.almostreliable.almostgradle.dependency.RecipeViewers;
+
 import com.github.gmazzo.buildconfig.BuildConfigExtension;
+
 import net.neoforged.moddevgradle.dsl.ModModel;
 import net.neoforged.moddevgradle.dsl.NeoForgeExtension;
 import net.neoforged.moddevgradle.dsl.RunModel;
+
 import org.gradle.api.Action;
 import org.gradle.api.GradleException;
 import org.gradle.api.Project;
@@ -20,6 +23,7 @@ import org.gradle.jvm.tasks.Jar;
 import org.gradle.jvm.toolchain.JavaLanguageVersion;
 import org.gradle.language.jvm.tasks.ProcessResources;
 import org.gradle.plugins.ide.idea.model.IdeaModel;
+
 import org.jetbrains.gradle.ext.Gradle;
 import org.jetbrains.gradle.ext.IdeaExtPlugin;
 import org.jetbrains.gradle.ext.ProjectSettings;
@@ -32,6 +36,7 @@ import java.util.Optional;
 import java.util.Set;
 
 public abstract class AlmostGradleExtension {
+
     public static final String NAME = "almostgradle";
     public static final String MAVEN = "mavenJava";
     public static final int DEFAULT_JAVA_VERSION = 25;
@@ -181,9 +186,9 @@ public abstract class AlmostGradleExtension {
     private void createProcessResourcesTask() {
         if (getProcessResources().get()) {
             project
-                    .getTasks()
-                    .named("processResources", ProcessResources.class)
-                    .configure(new ProcessResourceHandler(project, getRecipeViewers(), getProcessResourceTargets().get()));
+                .getTasks()
+                .named("processResources", ProcessResources.class)
+                .configure(new ProcessResourceHandler(project, getRecipeViewers(), getProcessResourceTargets().get()));
         }
     }
 
@@ -219,15 +224,19 @@ public abstract class AlmostGradleExtension {
             neoForge.getAccessTransformers().publish(project.file("src/main/resources/META-INF/accesstransformer.cfg"));
         }
 
-        neoForge.getRuns().create("client", run -> {
-            run.client();
-            run.getLoadedMods().set(Set.of(mainMod));
-            run.systemProperty(TestSettings.GAME_TEST_PROPERTY, "false");
-        });
-        neoForge.getRuns().create("server", run -> {
-            run.server();
-            run.getLoadedMods().set(Set.of(mainMod));
-        });
+        neoForge.getRuns().create(
+            "client", run -> {
+                run.client();
+                run.getLoadedMods().set(Set.of(mainMod));
+                run.systemProperty(TestSettings.GAME_TEST_PROPERTY, "false");
+            }
+        );
+        neoForge.getRuns().create(
+            "server", run -> {
+                run.server();
+                run.getLoadedMods().set(Set.of(mainMod));
+            }
+        );
 
         applyDataGen(neoForge, mainMod, mainSourceSet);
     }
@@ -250,22 +259,22 @@ public abstract class AlmostGradleExtension {
 
         // each side needs its own output because a data run deletes every file in its output that it did not generate
         createDataGenRun(
-                neoForge,
-                mainMod,
-                mainSourceSet,
-                generatedDir,
-                "client",
-                "DataGen (Client)",
-                RunModel::clientData
+            neoForge,
+            mainMod,
+            mainSourceSet,
+            generatedDir,
+            "client",
+            "DataGen (Client)",
+            RunModel::clientData
         );
         createDataGenRun(
-                neoForge,
-                mainMod,
-                mainSourceSet,
-                generatedDir,
-                "server",
-                "DataGen (Server)",
-                RunModel::serverData
+            neoForge,
+            mainMod,
+            mainSourceSet,
+            generatedDir,
+            "server",
+            "DataGen (Server)",
+            RunModel::serverData
         );
         createCombinedDataGenRun();
 
@@ -273,24 +282,25 @@ public abstract class AlmostGradleExtension {
     }
 
     private void createDataGenRun(
-            NeoForgeExtension neoForge,
-            ModModel mainMod,
-            SourceSet mainSourceSet,
-            File generatedDir,
-            String side,
-            String ideName,
-            Action<RunModel> runType
+        NeoForgeExtension neoForge,
+        ModModel mainMod,
+        SourceSet mainSourceSet,
+        File generatedDir,
+        String side,
+        String ideName,
+        Action<RunModel> runType
     ) {
         var outputDir = new File(generatedDir, side);
         mainSourceSet.getResources().srcDir(outputDir);
 
-        neoForge.getRuns().create("datagen_" + side, run -> {
-            runType.execute(run);
-            run.getGameDirectory()
+        neoForge.getRuns().create(
+            "datagen_" + side, run -> {
+                runType.execute(run);
+                run.getGameDirectory()
                     .set(project.getLayout().getBuildDirectory().dir("tmp").get().dir("datagenRuns").dir(side));
-            run.getLoadedMods().set(Set.of(mainMod));
-            run.getIdeName().set(ideName);
-            run.getProgramArguments().addAll(
+                run.getLoadedMods().set(Set.of(mainMod));
+                run.getIdeName().set(ideName);
+                run.getProgramArguments().addAll(
                     "--mod",
                     getModId(),
                     "--all",
@@ -298,18 +308,21 @@ public abstract class AlmostGradleExtension {
                     outputDir.getAbsolutePath(),
                     "--existing",
                     project.file("src/main/resources").getAbsolutePath()
-            );
-        });
+                );
+            }
+        );
     }
 
     private void createCombinedDataGenRun() {
         var clientTask = "runDatagen_client";
         var serverTask = "runDatagen_server";
-        var dataGenTask = project.getTasks().register("runDatagen", task -> {
-            task.setGroup("mod development");
-            task.setDescription("Runs the client and server data generation.");
-            task.dependsOn(clientTask, serverTask);
-        });
+        var dataGenTask = project.getTasks().register(
+            "runDatagen", task -> {
+                task.setGroup("mod development");
+                task.setDescription("Runs the client and server data generation.");
+                task.dependsOn(clientTask, serverTask);
+            }
+        );
         project.getTasks().configureEach(task -> {
             if (task.getName().equals(serverTask)) {
                 task.mustRunAfter(clientTask);
@@ -317,17 +330,19 @@ public abstract class AlmostGradleExtension {
         });
 
         var rootProject = project.getRootProject();
-        rootProject.getPlugins().withType(IdeaExtPlugin.class, plugin -> {
-            var ideaProject = rootProject.getExtensions().getByType(IdeaModel.class).getProject();
-            if (ideaProject == null) return;
+        rootProject.getPlugins().withType(
+            IdeaExtPlugin.class, plugin -> {
+                var ideaProject = rootProject.getExtensions().getByType(IdeaModel.class).getProject();
+                if (ideaProject == null) return;
 
-            var projectSettings = ((ExtensionAware) ideaProject).getExtensions().getByType(ProjectSettings.class);
-            var runConfigurations = ((ExtensionAware) projectSettings).getExtensions().getByType(RunConfigurationContainer.class);
-            var gradleRun = new Gradle("DataGen (All)");
-            gradleRun.setProject(project);
-            gradleRun.setTaskNames(List.of(dataGenTask.getName()));
-            runConfigurations.add(gradleRun);
-        });
+                var projectSettings = ((ExtensionAware) ideaProject).getExtensions().getByType(ProjectSettings.class);
+                var runConfigurations = ((ExtensionAware) projectSettings).getExtensions().getByType(RunConfigurationContainer.class);
+                var gradleRun = new Gradle("DataGen (All)");
+                gradleRun.setProject(project);
+                gradleRun.setTaskNames(List.of(dataGenTask.getName()));
+                runConfigurations.add(gradleRun);
+            }
+        );
     }
 
     private void applyBasics() {
@@ -377,12 +392,14 @@ public abstract class AlmostGradleExtension {
             project.getPlugins().apply("idea");
         }
 
-        project.getPlugins().withId("idea", plugin -> {
-            var idea = project.getExtensions().getByType(IdeaModel.class);
-            var module = idea.getModule();
-            module.setDownloadSources(getDownloadSources().get());
-            module.setDownloadJavadoc(getDownloadJavadoc().get());
-        });
+        project.getPlugins().withId(
+            "idea", plugin -> {
+                var idea = project.getExtensions().getByType(IdeaModel.class);
+                var module = idea.getModule();
+                module.setDownloadSources(getDownloadSources().get());
+                module.setDownloadJavadoc(getDownloadJavadoc().get());
+            }
+        );
     }
 
     private void applyApiJar() {
@@ -391,19 +408,23 @@ public abstract class AlmostGradleExtension {
         var main = javaPlugin.getSourceSets().getByName("main");
         var apiPath = getPackage().replace('.', '/') + "/api/**";
 
-        var apiJar = project.getTasks().register("apiJar", Jar.class, jar -> {
-            jar.getArchiveClassifier().set("api");
-            jar.dependsOn(mainTask);
-            jar.from(main.getOutput());
-            jar.include(apiPath);
-        });
+        var apiJar = project.getTasks().register(
+            "apiJar", Jar.class, jar -> {
+                jar.getArchiveClassifier().set("api");
+                jar.dependsOn(mainTask);
+                jar.from(main.getOutput());
+                jar.include(apiPath);
+            }
+        );
 
-        var apiSources = project.getTasks().register("apiSources", Jar.class, jar -> {
-            jar.getArchiveClassifier().set("api-sources");
-            jar.dependsOn(mainTask);
-            jar.from(main.getAllJava());
-            jar.include(apiPath);
-        });
+        var apiSources = project.getTasks().register(
+            "apiSources", Jar.class, jar -> {
+                jar.getArchiveClassifier().set("api-sources");
+                jar.dependsOn(mainTask);
+                jar.from(main.getAllJava());
+                jar.include(apiPath);
+            }
+        );
 
         project.artifacts(a -> {
             a.add("archives", apiJar);
@@ -448,9 +469,9 @@ public abstract class AlmostGradleExtension {
 
     public String getProperty(String propertyName) {
         return Optional
-                .ofNullable(this.project.findProperty(propertyName))
-                .map(Object::toString)
-                .orElseThrow(() -> new RuntimeException("Property " + propertyName + " is missing!"));
+            .ofNullable(this.project.findProperty(propertyName))
+            .map(Object::toString)
+            .orElseThrow(() -> new RuntimeException("Property " + propertyName + " is missing!"));
     }
 
     private void log(String msg) {

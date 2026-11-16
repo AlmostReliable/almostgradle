@@ -2,6 +2,7 @@ package com.almostreliable.almostgradle;
 
 import com.almostreliable.almostgradle.dependency.RecipeViewerOptions;
 import com.almostreliable.almostgradle.dependency.RecipeViewers;
+
 import org.gradle.api.Action;
 import org.gradle.api.GradleException;
 import org.gradle.api.Project;
@@ -23,9 +24,9 @@ public class ProcessResourceHandler implements Action<ProcessResources> {
     public static final String USER_KEY = "githubUser";
     public static final String REPO_KEY = "githubRepo";
     public static final Map<String, Function<RecipeViewers, RecipeViewerOptions>> RECIPE_VIEWER_VERSIONS = Map.of(
-            "jeiVersion", RecipeViewers::getJei,
-            "emiVersion", RecipeViewers::getEmi,
-            "reiVersion", RecipeViewers::getRei
+        "jeiVersion", RecipeViewers::getJei,
+        "emiVersion", RecipeViewers::getEmi,
+        "reiVersion", RecipeViewers::getRei
     );
 
     private static final List<String> DEFAULT_TARGETS = List.of("META-INF/neoforge.mods.toml", "pack.mcmeta");
@@ -60,10 +61,10 @@ public class ProcessResourceHandler implements Action<ProcessResources> {
         Pattern pattern = Pattern.compile("\\$\\{(.+?)}");
 
         SourceSet mainSourceSet = project
-                .getExtensions()
-                .getByType(JavaPluginExtension.class)
-                .getSourceSets()
-                .getByName(SourceSet.MAIN_SOURCE_SET_NAME);
+            .getExtensions()
+            .getByType(JavaPluginExtension.class)
+            .getSourceSets()
+            .getByName(SourceSet.MAIN_SOURCE_SET_NAME);
         List<File> files = getTargetFilesInSourceSet(mainSourceSet);
 
         Set<String> commentedProperties = new HashSet<>();
@@ -88,7 +89,8 @@ public class ProcessResourceHandler implements Action<ProcessResources> {
         }
 
         if (!commentedProperties.isEmpty()) {
-            throw new IllegalStateException("Found commented properties! Gradle will still try to resolve these. To exclude them from Gradle property expansion, remove the '$' symbols. " + commentedProperties);
+            throw new IllegalStateException(
+                "Found commented properties! Gradle will still try to resolve these. To exclude them from Gradle property expansion, remove the '$' symbols. " + commentedProperties);
         }
 
         return keys.stream().sorted().toList();
@@ -96,10 +98,10 @@ public class ProcessResourceHandler implements Action<ProcessResources> {
 
     private List<File> getTargetFilesInSourceSet(SourceSet mainSourceSet) {
         return StreamSupport
-                .stream(mainSourceSet.getResources().getSourceDirectories().spliterator(), false)
-                .flatMap(dir -> targets.stream().map(target -> new File(dir, target)))
-                .filter(File::exists)
-                .toList();
+            .stream(mainSourceSet.getResources().getSourceDirectories().spliterator(), false)
+            .flatMap(dir -> targets.stream().map(target -> new File(dir, target)))
+            .filter(File::exists)
+            .toList();
     }
 
     private List<String> createTargets(Iterable<String> customTargets) {
@@ -127,15 +129,15 @@ public class ProcessResourceHandler implements Action<ProcessResources> {
 
             if (key.equals(USER_KEY)) {
                 logger.lifecycle(
-                        "\t* Property '" + USER_KEY + "' found in target but not set, defaulting to 'AlmostReliable'");
+                    "\t* Property '" + USER_KEY + "' found in target but not set, defaulting to 'AlmostReliable'");
                 return Optional.of("AlmostReliable");
             }
 
             for (var entry : RECIPE_VIEWER_VERSIONS.entrySet()) {
                 var viewerVersion = getRecipeViewerVersion(
-                        key,
-                        entry.getKey(),
-                        () -> entry.getValue().apply(recipeViewers)
+                    key,
+                    entry.getKey(),
+                    () -> entry.getValue().apply(recipeViewers)
                 );
                 if (viewerVersion.isPresent()) {
                     return viewerVersion;

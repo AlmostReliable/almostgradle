@@ -1,6 +1,7 @@
 package com.almostreliable.almostgradle;
 
 import net.neoforged.moddevgradle.dsl.NeoForgeExtension;
+
 import org.gradle.api.Project;
 import org.gradle.api.artifacts.ResolutionStrategy;
 import org.gradle.api.plugins.JavaPluginExtension;
@@ -64,18 +65,20 @@ public abstract class TestSettings {
         var testSourceSet = java.getSourceSets().getByName("test");
 
         neoForge.mods(mods ->
-                mods.create(TESTMOD_ID, mod -> mod.sourceSet(testSourceSet))
+            mods.create(TESTMOD_ID, mod -> mod.sourceSet(testSourceSet))
         );
         neoForge.addModdingDependenciesTo(testSourceSet);
 
         var gameTestsEnabled = (boolean) getGameTests().get();
         neoForge.runs(runs -> {
-            runs.create(TESTMOD_ID, run -> {
-                run.client();
-                run.getSourceSet().set(testSourceSet);
-                // for clients, game tests are enabled by default, so this needs to be stateful
-                run.systemProperty(GAME_TEST_PROPERTY, String.valueOf(gameTestsEnabled));
-            });
+            runs.create(
+                TESTMOD_ID, run -> {
+                    run.client();
+                    run.getSourceSet().set(testSourceSet);
+                    // for clients, game tests are enabled by default, so this needs to be stateful
+                    run.systemProperty(GAME_TEST_PROPERTY, String.valueOf(gameTestsEnabled));
+                }
+            );
         });
     }
 
@@ -94,15 +97,17 @@ public abstract class TestSettings {
         var neoForge = project.getExtensions().getByType(NeoForgeExtension.class);
         var testSourceSet = java.getSourceSets().getByName("test");
 
-        project.getTasks().named("test", Test.class, test ->
+        project.getTasks().named(
+            "test", Test.class, test ->
                 test.getFailOnNoDiscoveredTests().set(false)
         );
 
         neoForge.runs(runs ->
-                runs.create("gametest", run -> {
+            runs.create(
+                "gametest", run -> {
                     run.getType().set("gameTestServer");
                     run.getGameDirectory()
-                            .set(project.getLayout().getBuildDirectory().get().dir("tmp").dir("gametestRuns"));
+                        .set(project.getLayout().getBuildDirectory().get().dir("tmp").dir("gametestRuns"));
                     run.getSourceSet().set(testSourceSet);
                     run.systemProperty(GAME_TEST_PROPERTY, "true");
 
@@ -110,7 +115,8 @@ public abstract class TestSettings {
                         run.programArgument("--tests");
                         run.programArgument(TESTMOD_ID + ":*");
                     }
-                })
+                }
+            )
         );
     }
 
@@ -151,10 +157,12 @@ public abstract class TestSettings {
         var launcherDep = project.getDependencyFactory().create("org.junit.platform:junit-platform-launcher");
         testRuntime.withDependencies(d -> d.add(launcherDep));
 
-        project.getTasks().named("test", Test.class, test -> {
-            test.useJUnitPlatform();
-            test.exclude(TESTMOD_ID + "/mixin/**");
-        });
+        project.getTasks().named(
+            "test", Test.class, test -> {
+                test.useJUnitPlatform();
+                test.exclude(TESTMOD_ID + "/mixin/**");
+            }
+        );
 
         var mainMod = neoForge.getMods().maybeCreate(almostGradle.getModId());
         var testMod = neoForge.getMods().maybeCreate(TESTMOD_ID);

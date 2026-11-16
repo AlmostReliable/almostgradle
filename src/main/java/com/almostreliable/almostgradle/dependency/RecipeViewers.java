@@ -3,8 +3,10 @@ package com.almostreliable.almostgradle.dependency;
 import com.almostreliable.almostgradle.AlmostGradleExtension;
 import com.almostreliable.almostgradle.TestSettings;
 import com.almostreliable.almostgradle.Utils;
+
 import net.neoforged.moddevgradle.dsl.ModModel;
 import net.neoforged.moddevgradle.dsl.NeoForgeExtension;
+
 import org.gradle.api.Action;
 import org.gradle.api.Project;
 import org.gradle.api.artifacts.ResolutionStrategy;
@@ -103,9 +105,9 @@ public abstract class RecipeViewers {
             var sourceSet = java.getSourceSets().create("client_" + mod.shortId().toLowerCase(Locale.ROOT));
 
             var compileClasspath = sourceSet.getCompileClasspath()
-                    .plus(mainSourceSet.getCompileClasspath());
+                .plus(mainSourceSet.getCompileClasspath());
             var runtimeClasspath = sourceSet.getRuntimeClasspath()
-                    .plus(mainSourceSet.getRuntimeClasspath());
+                .plus(mainSourceSet.getRuntimeClasspath());
 
             Set<ModModel> loadedMods = new HashSet<>();
             loadedMods.add(mainMod);
@@ -122,17 +124,21 @@ public abstract class RecipeViewers {
             sourceSet.setCompileClasspath(compileClasspath);
             sourceSet.setRuntimeClasspath(runtimeClasspath);
 
-            neoForge.getRuns().create(sourceSet.getName(), run -> {
-                run.getIdeName().set("Client (" + mod.shortId() + ")");
-                run.client();
-                run.getSourceSet().set(sourceSet);
-                run.getLoadedMods().set(loadedMods);
-                run.systemProperty(TestSettings.GAME_TEST_PROPERTY, "false");
-            });
+            neoForge.getRuns().create(
+                sourceSet.getName(), run -> {
+                    run.getIdeName().set("Client (" + mod.shortId() + ")");
+                    run.client();
+                    run.getSourceSet().set(sourceSet);
+                    run.getLoadedMods().set(loadedMods);
+                    run.systemProperty(TestSettings.GAME_TEST_PROPERTY, "false");
+                }
+            );
 
-            var config = Utils.createLocalRuntime(project,
-                    sourceSet.getRuntimeClasspathConfigurationName(),
-                    mod.shortId().toLowerCase(Locale.ROOT));
+            var config = Utils.createLocalRuntime(
+                project,
+                sourceSet.getRuntimeClasspathConfigurationName(),
+                mod.shortId().toLowerCase(Locale.ROOT)
+            );
             config.withDependencies(d -> d.addAllLater(deps));
         }
 

@@ -34,37 +34,46 @@ public class Utils {
 
     public static Configuration createLocalRuntime(Project project, String classPathConfigName, @Nullable String prefix) {
         String name = prefix == null ? "localRuntime" : prefix + "LocalRuntime";
-        return project.getConfigurations().create(name, c -> {
-            c.setCanBeResolved(true);
-            c.setCanBeConsumed(false);
-            project.getConfigurations().getByName(classPathConfigName).extendsFrom(c);
-        });
+        return project.getConfigurations().create(
+            name, c -> {
+                c.setCanBeResolved(true);
+                c.setCanBeConsumed(false);
+                project.getConfigurations().getByName(classPathConfigName).extendsFrom(c);
+            }
+        );
     }
 
-    public static void createLocalImplementation(Project project, String compileClassPathConfigName, String runtimeClassPathConfigName, @Nullable String prefix) {
+    public static void createLocalImplementation(
+        Project project,
+        String compileClassPathConfigName,
+        String runtimeClassPathConfigName,
+        @Nullable String prefix
+    ) {
         String name = prefix == null ? "localImplementation" : prefix + "LocalImplementation";
-        project.getConfigurations().create(name, c -> {
-            c.setCanBeResolved(true);
-            c.setCanBeConsumed(false);
-            project.getConfigurations().getByName(compileClassPathConfigName).extendsFrom(c);
-            project.getConfigurations().getByName(runtimeClassPathConfigName).extendsFrom(c);
-        });
+        project.getConfigurations().create(
+            name, c -> {
+                c.setCanBeResolved(true);
+                c.setCanBeConsumed(false);
+                project.getConfigurations().getByName(compileClassPathConfigName).extendsFrom(c);
+                project.getConfigurations().getByName(runtimeClassPathConfigName).extendsFrom(c);
+            }
+        );
     }
 
     public static void ensureMinimalGradleVersion(Project project, String minimumVersion) {
         String gradleVersion = project.getGradle().getGradleVersion();
         if (!isVersionAtLeast(gradleVersion, minimumVersion)) {
             throw new GradleException("Gradle version " + gradleVersion +
-                                      " is less than the minimum required version " + minimumVersion + "!");
+                " is less than the minimum required version " + minimumVersion + "!");
         }
     }
 
     public static void ensureMinimalPluginVersion(Project project, String pluginId, String minimumVersion) {
         DependencySet dependencies = project
-                .getBuildscript()
-                .getConfigurations()
-                .getByName("classpath")
-                .getDependencies();
+            .getBuildscript()
+            .getConfigurations()
+            .getByName("classpath")
+            .getDependencies();
 
         for (Dependency dependency : dependencies) {
             if (!pluginId.equals(dependency.getGroup())) {
@@ -74,14 +83,14 @@ public class Utils {
             String dependencyVersion = dependency.getVersion();
             if (dependencyVersion != null && !isVersionAtLeast(dependencyVersion, minimumVersion)) {
                 throw new GradleException("Plugin '" + pluginId + "' version " + dependencyVersion +
-                                          " is less than the minimum required version " + minimumVersion + "!");
+                    " is less than the minimum required version " + minimumVersion + "!");
             }
 
             return;
         }
 
         throw new GradleException("Required plugin '" + pluginId + "' with minimum version " + minimumVersion +
-                                  " not found!");
+            " not found!");
     }
 
     private static boolean isVersionAtLeast(String version, String minimumVersion) {

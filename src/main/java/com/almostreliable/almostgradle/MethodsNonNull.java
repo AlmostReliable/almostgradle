@@ -7,7 +7,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 
 @Nonnull
-@TypeQualifierDefault({ ElementType.METHOD })
+@TypeQualifierDefault({ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface MethodsNonNull {
 }

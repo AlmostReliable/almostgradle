@@ -1,7 +1,7 @@
 package com.almostreliable.almostgradle;
 
-
 import net.neoforged.moddevgradle.dsl.RunModel;
+
 import org.gradle.api.Project;
 import org.gradle.api.provider.Property;
 import org.gradle.api.tasks.Internal;
@@ -15,22 +15,22 @@ public abstract class LaunchArgs {
         var providers = project.getProviders();
         var prefix = AlmostGradleExtension.NAME + ".launchArgs.";
         getResizeClient().convention(providers
-                .gradleProperty(prefix + "resizeClient")
-                .map(Boolean::parseBoolean)
-                .orElse(true));
+            .gradleProperty(prefix + "resizeClient")
+            .map(Boolean::parseBoolean)
+            .orElse(true));
         getAutoWorldJoin().set(providers.gradleProperty(prefix + "autoWorldJoin").map(s -> {
             if (s.equals("true")) return true;
             if (s.equals("false")) return false;
             return s;
         }).orElse(false));
         getLoggingLevel().convention(providers
-                .gradleProperty(prefix + "loggingLevel")
-                .map(String::valueOf)
-                .orElse("DEBUG"));
+            .gradleProperty(prefix + "loggingLevel")
+            .map(String::valueOf)
+            .orElse("DEBUG"));
         getMixinDebugOutput().convention(providers
-                .gradleProperty(prefix + "mixinDebugOutput")
-                .map(Boolean::parseBoolean)
-                .orElse(false));
+            .gradleProperty(prefix + "mixinDebugOutput")
+            .map(Boolean::parseBoolean)
+            .orElse(false));
     }
 
     public abstract Property<Boolean> getResizeClient();

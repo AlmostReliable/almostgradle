@@ -7,6 +7,7 @@ import java.util.List;
 
 @SuppressWarnings("UnstableApiUsage")
 public interface ModDependency {
+
     ModDependency EMI = new Emi();
     ModDependency REI = new Rei();
     ModDependency JEI = new Jei();
@@ -41,20 +42,19 @@ public interface ModDependency {
         @Override
         public Iterable<Dependency> createApiDependencies(String minecraftVersion, String depVersion, DependencyFactory factory) {
             return List.of(
-                    factory.create("dev.emi", "emi-neoforge", depVersion + "+" + minecraftVersion, "api", null)
+                factory.create("dev.emi", "emi-neoforge", depVersion + "+" + minecraftVersion, "api", null)
             );
         }
 
         @Override
         public Iterable<Dependency> createDependencies(String minecraftVersion, String depVersion, DependencyFactory factory) {
             return List.of(
-                    factory.create("dev.emi", "emi-neoforge", depVersion + "+" + minecraftVersion)
+                factory.create("dev.emi", "emi-neoforge", depVersion + "+" + minecraftVersion)
             );
         }
     }
 
     class Rei implements ModDependency {
-
 
         @Override
         public String modId() {
@@ -74,14 +74,14 @@ public interface ModDependency {
         @Override
         public Iterable<Dependency> createApiDependencies(String minecraftVersion, String depVersion, DependencyFactory factory) {
             return List.of(
-                    factory.create("me.shedaniel", "RoughlyEnoughItems-api-neoforge", depVersion)
+                factory.create("me.shedaniel", "RoughlyEnoughItems-api-neoforge", depVersion)
             );
         }
 
         @Override
         public Iterable<Dependency> createDependencies(String minecraftVersion, String depVersion, DependencyFactory factory) {
             return List.of(
-                    factory.create("me.shedaniel", "RoughlyEnoughItems-neoforge", depVersion)
+                factory.create("me.shedaniel", "RoughlyEnoughItems-neoforge", depVersion)
             );
         }
     }
@@ -106,17 +106,17 @@ public interface ModDependency {
         @Override
         public Iterable<Dependency> createApiDependencies(String minecraftVersion, String depVersion, DependencyFactory factory) {
             return List.of(
-                    factory.create("mezz.jei", "jei-" + minecraftVersion + "-neoforge-api", depVersion)
-                            .setTransitive(false),
-                    factory.create("mezz.jei", "jei-" + minecraftVersion + "-common-api", depVersion)
-                            .setTransitive(false)
+                factory.create("mezz.jei", "jei-" + minecraftVersion + "-neoforge-api", depVersion)
+                    .setTransitive(false),
+                factory.create("mezz.jei", "jei-" + minecraftVersion + "-common-api", depVersion)
+                    .setTransitive(false)
             );
         }
 
         @Override
         public Iterable<Dependency> createDependencies(String minecraftVersion, String depVersion, DependencyFactory factory) {
             return List.of(
-                    factory.create("mezz.jei", "jei-" + minecraftVersion + "-neoforge", depVersion).setTransitive(false)
+                factory.create("mezz.jei", "jei-" + minecraftVersion + "-neoforge", depVersion).setTransitive(false)
             );
         }
     }
