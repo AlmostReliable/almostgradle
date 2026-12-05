@@ -3,6 +3,9 @@
 All notable changes to this project will be documented in this file.
 
 ## Unreleased
+- /
+
+## [2.5.0] - 2026-12-05
 
 - fixed the `Advanced terminal features are not available in this environment` warning and the missing console colors
   in IDE runs and unit tests ([NeoForge#3135](https://github.com/neoforged/NeoForge/issues/3135))
@@ -149,3 +152,4 @@ Initial release.
 [2.3.1]: https://github.com/AlmostReliable/almostgradle/releases/tag/v2.3.1
 [2.3.2]: https://github.com/AlmostReliable/almostgradle/releases/tag/v2.3.2
 [2.4.0]: https://github.com/AlmostReliable/almostgradle/releases/tag/v2.4.0
+[2.5.0]: https://github.com/AlmostReliable/almostgradle/releases/tag/v2.5.0
