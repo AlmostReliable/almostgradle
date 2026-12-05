@@ -31,6 +31,10 @@ public abstract class LaunchArgs {
             .gradleProperty(prefix + "mixinDebugOutput")
             .map(Boolean::parseBoolean)
             .orElse(false));
+        getConsoleColors().convention(providers
+            .gradleProperty(prefix + "consoleColors")
+            .map(Boolean::parseBoolean)
+            .orElse(true));
     }
 
     public abstract Property<Boolean> getResizeClient();
@@ -40,6 +44,8 @@ public abstract class LaunchArgs {
     public abstract Property<String> getLoggingLevel();
 
     public abstract Property<Boolean> getMixinDebugOutput();
+
+    public abstract Property<Boolean> getConsoleColors();
 
     @Internal
     public void applyRunArguments(RunModel run) {

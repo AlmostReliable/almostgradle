@@ -3,7 +3,11 @@
 All notable changes to this project will be documented in this file.
 
 ## Unreleased
-- /
+
+- fixed the `Advanced terminal features are not available in this environment` warning and the missing console colors
+  in IDE runs and unit tests ([NeoForge#3135](https://github.com/neoforged/NeoForge/issues/3135))
+- changed the console log style of runs and unit tests to only color the start of each line, like Fabric Loom
+- added `consoleColors` launch argument to disable the ANSI colors in the console output
 
 ## [2.4.0] - 2026-10-31
 

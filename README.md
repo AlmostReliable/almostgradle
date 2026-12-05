@@ -429,6 +429,40 @@ Alternatively, it can be modified via property in the `gradle.properties` file.
 almostgradle.launchArgs.loggingLevel = INFO
 ```
 
+### Console Colors
+
+All run configurations and unit tests use a log4j2 config that colors only the start of each console line, like Fabric
+Loom does. The rest of the config is the same as the ModDevGradle default, and the `logLevel` of a run is still applied.
+A run that sets its own `loggingConfigFile` keeps it.
+
+This also removes the `Advanced terminal features are not available in this environment` warning that NeoForge prints
+in IDEs and tests, and the colors it strips there ([NeoForge#3135](https://github.com/neoforged/NeoForge/issues/3135)).
+
+The console output contains ANSI color codes, which also end up in the Gradle test reports. Disable the colors if the
+output is read somewhere without ANSI support, such as a log file or a CI log viewer.
+
+#### Defaults:
+
+Enabled: `true`
+
+#### Configuration:
+
+This feature can be disabled in the `setup` block.
+
+```kts
+almostgradle.setup {
+    launchArgs {
+        consoleColors = false
+    }
+}
+```
+
+Alternatively, it can be disabled via property in the `gradle.properties` file.
+
+```properties
+almostgradle.launchArgs.consoleColors = false
+```
+
 ### Mixin Debug Output
 
 This launch argument will enable mixin debug output for all run configurations.

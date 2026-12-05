@@ -2,15 +2,15 @@ package com.almostreliable.almostgradle;
 
 import com.almostreliable.almostgradle.dependency.RecipeViewers;
 
-import com.github.gmazzo.buildconfig.BuildConfigExtension;
-
 import net.neoforged.moddevgradle.dsl.ModModel;
 import net.neoforged.moddevgradle.dsl.NeoForgeExtension;
 import net.neoforged.moddevgradle.dsl.RunModel;
 
+import com.github.gmazzo.buildconfig.BuildConfigExtension;
 import org.gradle.api.Action;
 import org.gradle.api.GradleException;
 import org.gradle.api.Project;
+import org.gradle.api.file.RegularFileProperty;
 import org.gradle.api.plugins.BasePluginExtension;
 import org.gradle.api.plugins.ExtensionAware;
 import org.gradle.api.plugins.JavaPluginExtension;
@@ -19,10 +19,12 @@ import org.gradle.api.provider.Property;
 import org.gradle.api.publish.PublishingExtension;
 import org.gradle.api.publish.maven.MavenPublication;
 import org.gradle.api.tasks.SourceSet;
+import org.gradle.api.tasks.testing.Test;
 import org.gradle.jvm.tasks.Jar;
 import org.gradle.jvm.toolchain.JavaLanguageVersion;
 import org.gradle.language.jvm.tasks.ProcessResources;
 import org.gradle.plugins.ide.idea.model.IdeaModel;
+import org.slf4j.event.Level;
 
 import org.jetbrains.gradle.ext.Gradle;
 import org.jetbrains.gradle.ext.IdeaExtPlugin;
@@ -34,6 +36,7 @@ import java.io.File;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 public abstract class AlmostGradleExtension {
 
@@ -181,6 +184,7 @@ public abstract class AlmostGradleExtension {
         getTestSettings().apply();
         getRecipeViewers().createRuns();
         onPostRunConfigs();
+        applyConsoleLogging();
     }
 
     private void createProcessResourcesTask() {
@@ -206,6 +210,48 @@ public abstract class AlmostGradleExtension {
             }
             log("\t* " + run.getIdeName().get());
         });
+    }
+
+    private void applyConsoleLogging() {
+        var neoForge = project.getExtensions().getByType(NeoForgeExtension.class);
+        var consoleColors = launchArgs.getConsoleColors().get();
+        var outputDirectory = project.getLayout().getBuildDirectory().dir(NAME + "/log4j2");
+        var log4jConfigs = project.getTasks().register(
+            "writeLog4jConfigs", WriteLog4jConfigsTask.class, task -> {
+                task.setDescription("Writes the log4j2 configs of the runs and unit tests.");
+                task.getConsoleColors().set(consoleColors);
+                task.getOutputDirectory().set(outputDirectory);
+                task.getRootLevelsByFileName().put(WriteLog4jConfigsTask.UNIT_TEST_LOG4J_CONFIG, Level.INFO);
+            }
+        );
+
+        neoForge.getRuns().forEach(run -> {
+            var fileName = "run_" + run.getName() + ".xml";
+            var configFile = log4jConfigs.flatMap(task -> task.getOutputDirectory().file(fileName));
+            log4jConfigs.configure(task -> task.getRootLevelsByFileName().put(fileName, run.getLogLevel()));
+            run.getLoggingConfigFile().convention(configFile);
+            applyTerminalProperties(run::systemProperty, consoleColors);
+        });
+
+        project.getTasks().withType(Test.class).configureEach(test -> applyTerminalProperties(test::systemProperty, consoleColors));
+
+        var unitTestConfigFile = log4jConfigs.flatMap(task -> task.getOutputDirectory().file(WriteLog4jConfigsTask.UNIT_TEST_LOG4J_CONFIG));
+        project.getTasks().configureEach(task -> {
+            if (!task.getName().equals("prepareNeoForgeTestFiles")) return;
+            var configOverride = (RegularFileProperty) task.property("log4jConfigFileOverride");
+            if (configOverride != null) {
+                configOverride.convention(unitTestConfigFile);
+            }
+        });
+    }
+
+    // TerminalConsoleAppender only gets a JLine terminal in a real console. everywhere else (IDE, Gradle, tests) it warns
+    // that advanced terminal features are not available, and %highlightForge and %minecraftFormatting strip all colors.
+    // skipping JLine and setting the ANSI support explicitly avoids both. NeoForge's server console falls back to stdin.
+    // https://github.com/neoforged/NeoForge/issues/3135
+    private static void applyTerminalProperties(BiConsumer<String, String> systemProperty, boolean consoleColors) {
+        systemProperty.accept("terminal.jline", "false");
+        systemProperty.accept("terminal.ansi", String.valueOf(consoleColors));
     }
 
     private void applyBasicMod() {
