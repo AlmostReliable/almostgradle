@@ -10,6 +10,9 @@ import com.github.gmazzo.buildconfig.BuildConfigExtension;
 import org.gradle.api.Action;
 import org.gradle.api.GradleException;
 import org.gradle.api.Project;
+import org.gradle.api.artifacts.repositories.InclusiveRepositoryContentDescriptor;
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository;
+import org.gradle.api.artifacts.repositories.RepositoryContentDescriptor;
 import org.gradle.api.file.RegularFileProperty;
 import org.gradle.api.plugins.BasePluginExtension;
 import org.gradle.api.plugins.ExtensionAware;
@@ -36,6 +39,7 @@ import java.io.File;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 
 public abstract class AlmostGradleExtension {
@@ -160,6 +164,59 @@ public abstract class AlmostGradleExtension {
 
     public String getMinecraftVersion() {
         return this.getProperty("minecraftVersion");
+    }
+
+    @SuppressWarnings("UnstableApiUsage")
+    public MavenArtifactRepository maven(String url, String... groups) {
+        if (groups.length == 0) {
+            throw new GradleException("maven" + "(\"" + url + "\") needs at least one group, use Gradle's maven() for an unfiltered repository");
+        }
+
+        return maven(
+            url,
+            content -> {
+                for (var group : groups) {
+                    content.includeGroupAndSubgroups(group);
+                }
+            }
+        );
+    }
+
+    public MavenArtifactRepository maven(String url, Action<? super RepositoryContentDescriptor> content) {
+        return project.getRepositories().maven(repository -> {
+            repository.setUrl(url);
+            repository.content(content);
+        });
+    }
+
+    @SuppressWarnings("UnstableApiUsage")
+    public MavenArtifactRepository exclusiveMaven(String url, String... groups) {
+        if (groups.length == 0) {
+            throw new GradleException("exclusiveMaven" + "(\"" + url + "\") needs at least one group, use Gradle's maven() for an unfiltered repository");
+        }
+
+        return exclusiveMaven(
+            url,
+            content -> {
+                for (var group : groups) {
+                    content.includeGroupAndSubgroups(group);
+                }
+            }
+        );
+    }
+
+    public MavenArtifactRepository exclusiveMaven(String url, Action<? super InclusiveRepositoryContentDescriptor> content) {
+        var repositories = project.getRepositories();
+        var mavenRepository = new AtomicReference<MavenArtifactRepository>();
+        repositories.exclusiveContent(exclusiveContent -> exclusiveContent
+            .forRepository(() -> {
+                var repository = repositories.maven(maven -> maven.setUrl(url));
+                mavenRepository.set(repository);
+                return repository;
+            })
+            .filter(content));
+
+        return mavenRepository.get();
     }
 
     public void setup(Action<AlmostGradleExtension> onSetup) {

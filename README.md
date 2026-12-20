@@ -730,6 +730,16 @@ Test Mod: `true`<br>
 Minecraft Version: same as project<br>
 Maven Repository: default for the respective recipe viewer
 
+If the Maven repository of a recipe viewer is not declared in the build script, Almost Gradle adds it automatically.
+The added repository is [filtered](#repositories) to the groups of the recipe viewer and its dependencies, so it is
+not used for any other dependency. If you need other dependencies from the same Maven repository, declare it yourself.
+
+| Recipe Viewer | Groups                             |
+|---------------|------------------------------------|
+| EMI           | `dev.emi`                          |
+| REI           | `me.shedaniel`, `dev.architectury` |
+| JEI           | `mezz.jei`                         |
+
 ### Configuration:
 
 This feature can be enabled and modified in the `setup` block.
@@ -801,6 +811,44 @@ dependency {
 If you depend on a recipe viewer at compile time and need a version range, the specified recipe viewer version can be
 accessed via the `<viewer>Version` property. For example `versionRange = "[${jeiVersion},)"`.
 
+# Repositories
+
+Almost Gradle offers helpers to declare Maven repositories that are only used for specific groups. Gradle asks every
+repository for every dependency until one of them has it. If a repository times out or fails, Gradle disables it for
+the rest of the build and every dependency that was not resolved yet fails, even if the repository never hosted it.
+Filtering a repository by group means Gradle only contacts it for the groups it actually hosts, so the whole process
+becomes more efficient.
+
+The helpers can be called anywhere in the build script and add the repository at that point. Each listed group also
+includes its subgroups, so `appeng` matches `appeng.foo` but not `appengx`.
+
+```kts
+repositories {
+    mavenCentral()
+}
+
+almostgradle.maven("https://modmaven.dev", "appeng", "de.mari_023")
+```
+
+If you need more control, the filter can be configured directly. See the official [repository content filtering] docs
+for all options.
+
+```kts
+almostgradle.maven("https://maven.blamejared.com") {
+    includeGroupAndSubgroups("mezz.jei")
+    includeModule("com.blamejared", "crafttweaker")
+}
+```
+
+A filtered repository is not exclusive. Other repositories can still serve the same groups, and transitive dependencies
+from other groups are resolved from the remaining repositories as usual. If a group must only ever come from one
+repository, use `exclusiveMaven` instead. Note that resolving fails if an exclusive group is missing from that
+repository.
+
+```kts
+almostgradle.exclusiveMaven("https://maven.latvian.dev/releases", "dev.latvian")
+```
+
 # Configurations
 
 Next to the default ones, the plugin offers additional configurations to load dependencies into the classpath.
@@ -852,3 +900,4 @@ prefixed with `test`.
 [java plugin]: https://docs.gradle.org/current/userguide/java_plugin.html
 [idea plugin]: https://docs.gradle.org/current/userguide/idea_plugin.html
 [build config]: https://github.com/gmazzo/gradle-buildconfig-plugin
+[repository content filtering]: https://docs.gradle.org/current/userguide/filtering_repository_content.html

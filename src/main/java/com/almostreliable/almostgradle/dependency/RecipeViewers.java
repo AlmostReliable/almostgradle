@@ -84,17 +84,17 @@ public abstract class RecipeViewers {
         Utils.log(project, "\t* Minecraft Version", settings.getMinecraftVersion().orElse("NOT_DEFINED").get());
         Utils.log(project, "\t* Repository", settings.getMavenRepository().get());
 
+        var almostGradle = this.project.getExtensions().getByType(AlmostGradleExtension.class);
         var repo = settings.getMavenRepository().get();
         if (Utils.isMissingMavenRepository(this.project, repo)) {
-            logger.lifecycle("\t* Repository missing, will be added automatically");
-            this.project.getRepositories().maven((m) -> {
-                m.setUrl(repo);
-            });
+            var groups = mod.mavenGroups();
+            var groupNames = String.join(", ", groups);
+            logger.lifecycle("\t* Repository missing, will be added for: " + groupNames);
+            almostGradle.maven(repo, groups.toArray(String[]::new));
         }
 
         var neoForge = this.project.getExtensions().getByType(NeoForgeExtension.class);
         var java = this.project.getExtensions().getByType(JavaPluginExtension.class);
-        var almostGradle = this.project.getExtensions().getByType(AlmostGradleExtension.class);
         var mainMod = neoForge.getMods().maybeCreate(almostGradle.getModId());
         var mainSourceSet = java.getSourceSets().getByName("main");
 

@@ -5,7 +5,6 @@ import org.gradle.api.artifacts.dsl.DependencyFactory;
 
 import java.util.List;
 
-@SuppressWarnings("UnstableApiUsage")
 public interface ModDependency {
 
     ModDependency EMI = new Emi();
@@ -17,6 +16,8 @@ public interface ModDependency {
     String shortId();
 
     String defaultMavenRepo();
+
+    List<String> mavenGroups();
 
     Iterable<Dependency> createApiDependencies(String minecraftVersion, String depVersion, DependencyFactory factory);
 
@@ -37,6 +38,11 @@ public interface ModDependency {
         @Override
         public String defaultMavenRepo() {
             return "https://repo.sleeping.town/";
+        }
+
+        @Override
+        public List<String> mavenGroups() {
+            return List.of("dev.emi");
         }
 
         @Override
@@ -72,6 +78,11 @@ public interface ModDependency {
         }
 
         @Override
+        public List<String> mavenGroups() {
+            return List.of("me.shedaniel", "dev.architectury");
+        }
+
+        @Override
         public Iterable<Dependency> createApiDependencies(String minecraftVersion, String depVersion, DependencyFactory factory) {
             return List.of(
                 factory.create("me.shedaniel", "RoughlyEnoughItems-api-neoforge", depVersion)
@@ -101,6 +112,11 @@ public interface ModDependency {
         @Override
         public String defaultMavenRepo() {
             return "https://maven.blamejared.com/";
+        }
+
+        @Override
+        public List<String> mavenGroups() {
+            return List.of("mezz.jei");
         }
 
         @Override

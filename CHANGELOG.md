@@ -3,7 +3,10 @@
 All notable changes to this project will be documented in this file.
 
 ## Unreleased
-- /
+
+- added `maven` and `exclusiveMaven` helpers to declare Maven repositories that are only used for specific groups
+- changed automatically added recipe viewer Maven repositories to only be used for the recipe viewer's groups
+  - if you relied on them for other dependencies, declare the repository in your build script
 
 ## [2.5.0] - 2026-12-05
 
