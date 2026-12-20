@@ -3,6 +3,9 @@
 All notable changes to this project will be documented in this file.
 
 ## Unreleased
+- /
+
+## [2.6.0] - 2026-12-20
 
 - added `maven` and `exclusiveMaven` helpers to declare Maven repositories that are only used for specific groups
 - changed automatically added recipe viewer Maven repositories to only be used for the recipe viewer's groups
@@ -156,3 +159,4 @@ Initial release.
 [2.3.2]: https://github.com/AlmostReliable/almostgradle/releases/tag/v2.3.2
 [2.4.0]: https://github.com/AlmostReliable/almostgradle/releases/tag/v2.4.0
 [2.5.0]: https://github.com/AlmostReliable/almostgradle/releases/tag/v2.5.0
+[2.6.0]: https://github.com/AlmostReliable/almostgradle/releases/tag/v2.6.0
