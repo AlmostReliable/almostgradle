@@ -529,10 +529,7 @@ public abstract class AlmostGradleExtension {
             }
         );
 
-        project.artifacts(a -> {
-            a.add("archives", apiJar);
-            a.add("archives", apiSources);
-        });
+        project.getTasks().named("assemble", task -> task.dependsOn(apiJar, apiSources));
     }
 
     private void applyBuildConfig() {
