@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## Unreleased
 
 - fixed the Gradle deprecation warning about the `archives` configuration when the API JAR is enabled
+- fixed build fail with Maven publishing when the API JAR is disabled
 
 ## [2.6.0] - 2026-12-20
 

@@ -481,12 +481,14 @@ public abstract class AlmostGradleExtension {
             pub.from(project.getComponents().getByName("java"));
             pub.setArtifactId(getModId());
 
-            var apiJar = project.getTasks().named("apiJar", Jar.class);
-            var apiSources = project.getTasks().named("apiSources", Jar.class);
-            maven.getPublications().withType(MavenPublication.class).configureEach(p -> {
-                p.artifact(apiJar);
-                p.artifact(apiSources);
-            });
+            if (getWithApiJar().get()) {
+                var apiJar = project.getTasks().named("apiJar", Jar.class);
+                var apiSources = project.getTasks().named("apiSources", Jar.class);
+                maven.getPublications().withType(MavenPublication.class).configureEach(p -> {
+                    p.artifact(apiJar);
+                    p.artifact(apiSources);
+                });
+            }
         }
     }
 
