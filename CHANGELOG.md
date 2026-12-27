@@ -3,6 +3,9 @@
 All notable changes to this project will be documented in this file.
 
 ## Unreleased
+- /
+
+## [2.6.1] - 2026-12-27
 
 - fixed the Gradle deprecation warning about the `archives` configuration when the API JAR is enabled
 - fixed build fail with Maven publishing when the API JAR is disabled
@@ -162,3 +165,4 @@ Initial release.
 [2.4.0]: https://github.com/AlmostReliable/almostgradle/releases/tag/v2.4.0
 [2.5.0]: https://github.com/AlmostReliable/almostgradle/releases/tag/v2.5.0
 [2.6.0]: https://github.com/AlmostReliable/almostgradle/releases/tag/v2.6.0
+[2.6.1]: https://github.com/AlmostReliable/almostgradle/releases/tag/v2.6.1
